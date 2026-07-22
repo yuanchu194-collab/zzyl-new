@@ -67,4 +67,6 @@ public interface INursingLevelService extends IService<NursingLevel>
      * @return  结果
      */
     List<NursingLevelVo> selectNursingLevelVoList(NursingLevel nursingLevel);
+
+    List<NursingLevel> listAll();
 }
