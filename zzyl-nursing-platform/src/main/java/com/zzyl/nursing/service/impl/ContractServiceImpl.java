@@ -1,10 +1,14 @@
 package com.zzyl.nursing.service.impl;
 
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.zzyl.common.utils.DateUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import com.zzyl.nursing.mapper.ContractMapper;
 import com.zzyl.nursing.domain.Contract;
 import com.zzyl.nursing.service.IContractService;
@@ -92,5 +96,31 @@ public class ContractServiceImpl extends ServiceImpl<ContractMapper, Contract> i
     public int deleteContractById(Long id)
     {
         return removeById(id) ? 1 : 0;
+    }
+
+    /**
+     * 更新合同状态
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateContractStatus() {
+        LocalDateTime now = LocalDateTime.now();
+        // 1.查询状态为0的合同  && 合同开始时间小于等于当前时间
+        List<Contract> list = list(Wrappers.<Contract>lambdaQuery()
+                .eq(Contract::getStatus, 0)
+                .le(Contract::getStartDate, now)
+                .ge(Contract::getEndDate, now));
+
+        if (list.isEmpty()) {
+            return;
+        }
+
+        // 2.修改状态为1
+        list.forEach(item -> {
+            item.setStatus(1);
+        });
+
+        // 3.批量更新
+        updateBatchById(list);
     }
 }
