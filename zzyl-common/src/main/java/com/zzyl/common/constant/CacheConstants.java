@@ -41,4 +41,19 @@ public class CacheConstants
      * 登录账户密码错误次数 redis key
      */
     public static final String PWD_ERR_CNT_KEY = "pwd_err_cnt:";
+
+
+    public static final String NURSING_LEVEL_ALL_KEY = "nursingLevel:all:";
+
+    /**
+     * 启用的护理计划下拉列表缓存 key。
+     */
+    public static final String NURSING_PLAN_ALL_KEY = "nursingPlan:all:";
+
+    /**
+     * 启用的护理项目下拉列表缓存 key。
+     */
+    public static final String NURSING_PROJECT_ALL_KEY = "nursingProject:all:";
+
+
 }

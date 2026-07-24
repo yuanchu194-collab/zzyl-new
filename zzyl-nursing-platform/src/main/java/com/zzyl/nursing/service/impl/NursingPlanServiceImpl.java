@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.zzyl.common.constant.CacheConstants;
 import com.zzyl.common.utils.DateUtils;
 import com.zzyl.common.utils.bean.BeanUtils;
 import com.zzyl.nursing.domain.NursingProjectPlan;
@@ -12,6 +13,7 @@ import com.zzyl.nursing.mapper.NursingProjectPlanMapper;
 import com.zzyl.nursing.vo.NursingPlanVo;
 import com.zzyl.nursing.vo.NursingProjectPlanVo;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import com.zzyl.nursing.mapper.NursingPlanMapper;
 import com.zzyl.nursing.domain.NursingPlan;
@@ -33,6 +35,9 @@ public class NursingPlanServiceImpl extends ServiceImpl<NursingPlanMapper, Nursi
 
     @Autowired
     private NursingProjectPlanMapper nursingProjectPlanMapper;
+
+    @Autowired
+    private RedisTemplate<Object, Object> redisTemplate;
 
     /**
      * 查询护理计划
@@ -89,6 +94,7 @@ public class NursingPlanServiceImpl extends ServiceImpl<NursingPlanMapper, Nursi
 
         // 2.批量保存护理计划和护理项目的对应关系
         int count = nursingProjectPlanMapper.batchInsert(dto.getProjectPlans(), nursingPlan.getId());
+        clearPlanOptionsCache();
         return count == 0 ? 0 : 1;
     }
 
@@ -115,7 +121,9 @@ public class NursingPlanServiceImpl extends ServiceImpl<NursingPlanMapper, Nursi
         BeanUtils.copyProperties(dto, nursingPlan);
 
         // 修改护理计划
-        return nursingPlanMapper.updateById(nursingPlan);
+        int result = nursingPlanMapper.updateById(nursingPlan);
+        clearPlanOptionsCache();
+        return result;
     }
 
     /**
@@ -127,7 +135,9 @@ public class NursingPlanServiceImpl extends ServiceImpl<NursingPlanMapper, Nursi
     @Override
     public int deleteNursingPlanByIds(Long[] ids)
     {
-        return removeByIds(Arrays.asList(ids)) ? 1 : 0;
+        boolean removed = removeByIds(Arrays.asList(ids));
+        clearPlanOptionsCache();
+        return removed ? 1 : 0;
     }
 
     /**
@@ -143,7 +153,9 @@ public class NursingPlanServiceImpl extends ServiceImpl<NursingPlanMapper, Nursi
         // 删除护理计划关联的护理项目
         nursingProjectPlanMapper.deleteByNursingPlanId(id);
         // 删除护理计划
-        return removeById(id) ? 1 : 0;
+        boolean removed = removeById(id);
+        clearPlanOptionsCache();
+        return removed ? 1 : 0;
     }
 
     /**
@@ -152,9 +164,26 @@ public class NursingPlanServiceImpl extends ServiceImpl<NursingPlanMapper, Nursi
      * @return 护理计划列表
      */
     @Override
+    @SuppressWarnings("unchecked")
     public List<NursingPlan> getAllNursingPlans() {
+        List<NursingPlan> cachedPlans = (List<NursingPlan>) redisTemplate.opsForValue()
+                .get(CacheConstants.NURSING_PLAN_ALL_KEY);
+        if (cachedPlans != null && !cachedPlans.isEmpty()) {
+            return cachedPlans;
+        }
+
         LambdaQueryWrapper<NursingPlan> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(NursingPlan::getStatus, 1);
-        return list(queryWrapper);
+        List<NursingPlan> plans = list(queryWrapper);
+        redisTemplate.opsForValue().set(CacheConstants.NURSING_PLAN_ALL_KEY, plans);
+        return plans;
+    }
+
+    /**
+     * 护理计划发生变更后，清理新增护理等级页面使用的下拉选项缓存。
+     */
+    private void clearPlanOptionsCache() {
+
+        redisTemplate.delete(CacheConstants.NURSING_PLAN_ALL_KEY);
     }
 }
