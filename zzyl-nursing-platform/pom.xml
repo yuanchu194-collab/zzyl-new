@@ -22,6 +22,11 @@
             <groupId>com.zzyl</groupId>
             <artifactId>zzyl-common</artifactId>
         </dependency>
+
+        <dependency>
+            <groupId>com.zzyl</groupId>
+            <artifactId>zzyl-framework</artifactId>
+        </dependency>
     </dependencies>
 
 </project>
