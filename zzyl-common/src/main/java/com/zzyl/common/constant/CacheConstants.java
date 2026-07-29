@@ -56,4 +56,10 @@ public class CacheConstants
     public static final String NURSING_PROJECT_ALL_KEY = "nursingProject:all:";
 
 
+    /**
+     *物联网设备缓存key
+     */
+    public static final String IOT_ALL_PRODUCT_LIST = "iot:all_product_list:";
+
+
 }

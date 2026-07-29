@@ -201,3 +201,17 @@ dept:
 wechat:
   appId: wx52cb62e769c515b2
   appSecretaceous: 5dac3e7e53d94dcd7d9ee540b909b164
+
+huaweicloud:
+  ak: HPUAYCNZHCPQMT1PQXZK
+  sk: al2ofdbdLqPaELvoi020Whf59JCbZMKxVQlAqCTC
+
+  #如果是上海一，请填写"cn-east-3"；如果是北京四，请填写"cn-north-4";
+  regionId: cn-north-4
+  endpoint: ae6e5c3a35.st1.iotda-app.cn-north-4.myhuaweicloud.com
+  projectId: 019fa6bc8d8371bb8751eb5ccd511996
+  #amqp相关配置 下一章课程接收设备数据使用
+  host: ae6e5c3a35.st1.iotda-app.cn-north-4.myhuaweicloud.com
+  accessKey: vesettUI
+  accessCode: NoTNpFICgro7nP2Wsv1hifvw48g69PfA
+  queueName: DefaultQueue   #默认无需改动
